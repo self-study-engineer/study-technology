@@ -237,7 +237,7 @@ echo json_encode(["message" => "ok"]);
 const fileInput = document.querySelector("input[type=file]") // HTML内のファイル入力タグ
 fileInput.addEventListener("change", () => {
     const [file] = fileInput.files
-    
+
     // ##### メタデータ出力 #####
     console.log("MIME type: " + file.type) // ファイル種別（テキスト、画像、PDFなど）
     console.log("File size: " + file.size) // ファイルサイズ（バイト単位）
@@ -322,7 +322,60 @@ request.onsuccess = (event) => {
 
 ## クッキー（Cookie）
 
-- 
+```mermaid
+---
+title: 【Cookieの処理フロー】
+---
+sequenceDiagram
+    autonumber
+    actor U as ユーザ
+    participant B as ブラウザ<br/>（Cookie保存領域）
+    participant S as Webサーバ<br/>（www.example.org）
+
+    U->>B: ID・パスワードを入力
+    B->>S: POST /login（Cookieはまだない）
+    S->>S: 認証OK → セッションを作成
+    S-->>B: HTTP/2.0 200 OK<br/>Set-Cookie: session_id=9264be3c7df12505<br/>Set-Cookie: accepted_terms=1
+    B->>B: Cookieをローカルに保存
+
+    loop 以降、同じドメインへのリクエストのたびに
+        B->>S: GET /home<br/>Cookie: session_id=9264be3c7df12505#59; accepted_terms=1
+        S-->>B: そのユーザ向けのページを返す
+    end
+
+    alt ① 有効期限が切れる
+        B->>B: 期限切れのCookieを削除（以降は送らない）
+    else ②-a ユーザがCookieを削除する
+        U->>B: ブラウザの設定からCookieを削除
+    else ②-b サーバがCookieを削除する（ログアウトなど）
+        B->>S: POST /logout<br/>Cookie: session_id=9264be3c7df12505
+        S->>S: サーバ側のセッションを無効化
+        S-->>B: Set-Cookie: session_id=#59; Max-Age=0
+        B->>B: Cookieを削除
+    end
+```
+
+- `WebStorage`や`IndexedDB`により、Webアプリはブラウザに状態を保存することができます（**ステートフル**）。これにより、ブラウザがHTTPリクエストを送信した際にWebサーバはユーザが誰なのかを認識することができ、これを「**ステートフルブラウジング**」と呼びます。
+- ステートフルブラウジングを実装するもう一つの一般的な方法は「**クッキー（Cookie）**」を使用することです。<font color=red>クッキーとはWebサーバがHTTPレスポンスで提供できる最大4KBの小さなテキストの断片</font>です。<u>クッキーはユーザがWebサイトに認証を行うための主な仕組み</u>です。
+  ```bash
+  # HTTPレスポンス
+  HTTP/2.0 200 OK
+  Content-Type: text/html
+  Set-Cookie: session_id=9264be3c7df12505   # セッションID
+  Set-Cookie: accepted_terms=1              # 規約同意フラグ
+  ```
+- ブラウザが1つ以上の`Set-Cookie`ヘッダーに遭遇すると、それらのクッキー値はローカルに保存され、以降、同じドメインのページからのすべてのHTTPリクエストとともに送信されます。
+  ```bash
+  # HTTPリクエスト
+  GET /home HTTP/2.0
+  Host: www.example.org
+  Cookie: session_id=9264be3c7df12505; accepted_terms=1 # 以前設定されたCookie情報
+  ```
+- 前述の通り、<u>クッキーはユーザがWebサイトに認証を行うための主な仕組み</u>です。
+  1. Webサイトにログインします。
+  2. Webアプリが`Set-Cookie`ヘッダーを書き込み、**セッション**（ユーザの身元と最近Webサイトで行った操作の記録）を作成します。
+  3. 以降、Webサイトとのやり取りのたびにセッション情報がCookieヘッダーに書き戻され、Webアプリがユーザを認識できるようになります。これは<font color=red><b>①有効期限が切れる</b>、または<b>②ユーザかサーバがCookieを削除する</b>まで続きます</font>。
+- クッキーは機密データを保存するために使用されるため、ブラウザはドメインごとに分離されるようにします。そして、サブドメインがある場合はさらに複雑になります。サブドメインごとに読み取り許可する情報がある場合などは第7章で説明します。
 
 ### セキュアなクッキー
 
