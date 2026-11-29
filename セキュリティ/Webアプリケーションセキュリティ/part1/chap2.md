@@ -35,18 +35,21 @@
 - 【<b>ヒント</b>】ブラウザ上で実行されるJavaScriptの使用目的は一般的にかなり限定的であるため、このトピックでは<u>最初の重要なセキュリティ対策として、Webアプリケーション上のJavaScriptを可能な限り制限することを推奨します</u>。ハッカーはXSS、CSRF、SSRF、XSSIなどの攻撃により被害を引き起こすためリスク軽減のために推奨されます。
 - Webページ上のJavaScriptをロックダウンするにはいくつか主要な方法があります。その対策のために次の3つのチェックを行い、安全性を確保します。
 
-> ### JavaScriptコードに対する3つのチェック
-> 1. このページで実行できるJavaScriptコードは何か？
+> ### JavaScriptコードに対する3つのチェック（質問）
+> 1. 【**質問1**】このページで実行できるJavaScriptコードは何か？
 > → 【**回答**】コンテンツセキュリティポリシー（**CSP**）を設定する
-> 2. このページのJavaScriptにどのようなタスクを実行させるべきか
+> 2. 【**質問2**】このページのJavaScriptにどのようなタスクを実行させるべきか
 > → 【**回答**】**CSP**を設定し、**同一オリジンポリシー**を制限する。異なるオリジンからの読み込みはクロスオリジンリソース共有（**CORS**）を設定する。
 > <font color=red>※ほとんどのシナリオではCORSヘッダーは何も設定しないことが最も安全なオプション</font>
-> 3. 正しいJavaScriptコードを実行しているとどのように確認できるか？
+> 3. 【**質問3**】正しいJavaScriptコードを実行しているとどのように確認できるか？
 > → 【**回答**】サブリソース完全性（**SRI**：SubResource Integrity）を確保するために、`<script>`タグに`integrity`属性を付与し、実行されるJavaScriptファイル（コード）に対してハッシュ値を求める。
 
 ### コンテンツセキュリティポリシー
 
-- 
+- 最初の質問（このページで実行できるJavaScriptコードは何か？）への回答はWebアプリにコンテンツセキュリティポリシー（**CSP**）を設定することで得られます。<font color=red>「<b>CSPを設定すること</b>」でJavaScriptファイル、画像ファイル、スタイルシートなどのリソースをどこから読み込むことができるかを指定することができます</font>。これにより、<u>疑わしいURLからのデータ読み込みや、Webページに注入されたJavaScriptの実行を防止できます</u>。
+- **CSP**は次の2通りの実装方法があります。
+  1. 【**JavaScript**】HTTPレスポンスのヘッダーとして設定する
+  2. 【**HTML**】WebページのHTMLの`<head>`タグ内の`<meta>`タグとして設定する
 
 【**JavaScript**】
 
@@ -100,8 +103,6 @@ app.listen(port, () => {
   - 【`https://www.example.com:8080`】いいえ。**ポート（8080）** が異なります。
   - 【`https://blog.example.com`】いいえ。**サブドメイン（blog）** が異なります。
 - 
-
-<div style="page-break-before: always;"></div>
 
 ### クロスオリジンリクエスト
 
@@ -332,9 +333,9 @@ sequenceDiagram
     participant B as ブラウザ<br/>（Cookie保存領域）
     participant S as Webサーバ<br/>（www.example.org）
 
-    U->>B: ID・パスワードを入力
+    U->>B: ID・PWを入力
     B->>S: POST /login（Cookieはまだない）
-    S->>S: 認証OK → セッションを作成
+    S->>S: 認証OK → Session作成
     S-->>B: HTTP/2.0 200 OK<br/>Set-Cookie: session_id=9264be3c7df12505<br/>Set-Cookie: accepted_terms=1
     B->>B: Cookieをローカルに保存
 
@@ -346,10 +347,10 @@ sequenceDiagram
     alt ① 有効期限が切れる
         B->>B: 期限切れのCookieを削除（以降は送らない）
     else ②-a ユーザがCookieを削除する
-        U->>B: ブラウザの設定からCookieを削除
+        U->>B: 設定からCookie削除
     else ②-b サーバがCookieを削除する（ログアウトなど）
         B->>S: POST /logout<br/>Cookie: session_id=9264be3c7df12505
-        S->>S: サーバ側のセッションを無効化
+        S->>S: セッション無効化
         S-->>B: Set-Cookie: session_id=#59; Max-Age=0
         B->>B: Cookieを削除
     end
@@ -358,7 +359,6 @@ sequenceDiagram
 - `WebStorage`や`IndexedDB`により、Webアプリはブラウザに状態を保存することができます（**ステートフル**）。これにより、ブラウザがHTTPリクエストを送信した際にWebサーバはユーザが誰なのかを認識することができ、これを「**ステートフルブラウジング**」と呼びます。
 - ステートフルブラウジングを実装するもう一つの一般的な方法は「**クッキー（Cookie）**」を使用することです。<font color=red>クッキーとはWebサーバがHTTPレスポンスで提供できる最大4KBの小さなテキストの断片</font>です。<u>クッキーはユーザがWebサイトに認証を行うための主な仕組み</u>です。
   ```bash
-  # HTTPレスポンス
   HTTP/2.0 200 OK
   Content-Type: text/html
   Set-Cookie: session_id=9264be3c7df12505   # セッションID
@@ -366,7 +366,6 @@ sequenceDiagram
   ```
 - ブラウザが1つ以上の`Set-Cookie`ヘッダーに遭遇すると、それらのクッキー値はローカルに保存され、以降、同じドメインのページからのすべてのHTTPリクエストとともに送信されます。
   ```bash
-  # HTTPリクエスト
   GET /home HTTP/2.0
   Host: www.example.org
   Cookie: session_id=9264be3c7df12505; accepted_terms=1 # 以前設定されたCookie情報
@@ -379,7 +378,13 @@ sequenceDiagram
 
 ### セキュアなクッキー
 
-- 
+- <u>Webアプリは悪意のある侵入者によって傍受および読み取られることがないようにする必要があります</u>。一般的にHTTPSの設定には①ドメイン登録、②証明書の生成、③Webサーバー上での証明書のホスティング、の3つが必要です。これにより、ブラウザは証明書に添付された暗号化キーを使用してHTTPS接続を行うことができます。
+- HTTPS経由でクッキーを送信することでクッキーが盗まれるのを防ぐことができます。HTTPSを強制するために`Cookie`に`Secure`属性を追加し、ブラウザがHTTPSリクエストを行う場合にのみCookieを送信するように設定します。
+  ```bash
+  HTTP/2.0 200 OK
+  Content-Type: text/html
+  Set-Cookie: session_id=9264be3c7df125; Secure # HTTPS通信を強制（ブラウザに指示）
+  ```
 
 ### HttpOnlyクッキー
 
