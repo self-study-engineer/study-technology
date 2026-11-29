@@ -217,7 +217,6 @@ echo json_encode(["message" => "ok"]);
   - **②CDNが公開している値を使う**：cdnjsやjsDelivrなどは、ライブラリごとにintegrity付きのscriptタグを用意しています。
   - **③ビルドツールで自動付与する**：webpackやViteのSRIプラグインを使うと、ビルドのたびに自動で付与されます。ファイルを更新するとハッシュも変わるので、<font color=red><b>実運用ではこの方法が確実</b></font>です。
 - 【<b>ヒント</b>】SRIチェックはオプションですが、中間者攻撃（MITM）や悪意ある変種から保護する優れた方法であるため、可能な場合は常に使用するべき。
- 
 
 <div style="page-break-before: always;"></div>
 
@@ -319,8 +318,6 @@ request.onsuccess = (event) => {
 }
 ```
 
-<div style="page-break-before: always;"></div>
-
 ## クッキー（Cookie）
 
 ```mermaid
@@ -339,7 +336,7 @@ sequenceDiagram
     S-->>B: HTTP/2.0 200 OK<br/>Set-Cookie: session_id=9264be3c7df12505<br/>Set-Cookie: accepted_terms=1
     B->>B: Cookieをローカルに保存
 
-    loop 以降、同じドメインへのリクエストのたびに
+    loop 以降、Cookie情報を引き継ぎながら通信する
         B->>S: GET /home<br/>Cookie: session_id=9264be3c7df12505#59; accepted_terms=1
         S-->>B: そのユーザ向けのページを返す
     end
@@ -388,7 +385,13 @@ sequenceDiagram
 
 ### HttpOnlyクッキー
 
-- 
+- Cookieは<font color=red>デフォルトではブラウザで実行されているJavaScriptからもアクセス可能です</font>。一般的にJavaScriptがCookieを操作する必要性はほとんどなく、XSSによるクッキー盗難のリスクがあります。そこで、`HttpOnly`属性を設定し、ブラウザにJavaScriptがそのクッキー値にアクセスできないように指示する必要があります。
+  ```bash
+  HTTP/2.0 200 OK
+  Content-Type: text/html
+  Set-Cookie: session_id=9264be3c7df125; Secure; HttpOnly # JSからCookieへのアクセス拒否
+  ```
+- <font color=red>基本的には`Secure`属性と`HttpOnly`属性は必ず一緒に使用してください</font>。
 
 ### SameSite属性
 
