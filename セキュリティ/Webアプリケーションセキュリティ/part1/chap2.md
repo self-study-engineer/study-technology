@@ -222,58 +222,101 @@ echo json_encode(["message" => "ok"]);
 
 ## ディスクへのアクセス
 
-- 先ほど、ブラウザ上で実行されるJavaScriptはディスク上の任意の場所にアクセスできないと述べました。しかし実際には、厳密に制御された方法でのみアクセスできます。
-- ブラウザがどのようにしてこのアクセスを許可しているのかを見てみましょう。
+<img src="images/2-2.png" width=75%>
+
+- ブラウザ上で実行されるJavaScriptはディスク上の任意の場所にアクセスできないと述べましたが、実際には、制御された方法でのみアクセスできます。
+- <u>本節では、ブラウザがどのようにしてディスクへのアクセス許可しているのかを紹介します</u>。
 
 ### ファイルAPI
 
-- ブラウザ上で実行されるJavaScriptがディスクにアクセスする最も明白な方法は**ファイルAPI**を使用することです。`<input type="file">`を用いてファイル選択ダイアログを開いたり、`DataTransfer`オブジェクトを使用してユーザーがファイルをドラッグできる領域を提供したりすることができます。
+- ブラウザ上で実行されるJavaScriptがローカルPCのディスクにアクセスする最も明白な方法は**ファイルAPI**です。`<input type="file">`を用いてダイアログを開いたり、`DataTransfer`オブジェクトを使用してユーザがファイルをドラッグできる領域を提供することができます。
 
 **【例】コード**
 
 ```javascript
-// #####################################################
-// ##### ファイル入力→入力したファイル情報をコンソール出力 #####
-// #####################################################
-const fileInput = document.querySelector("input[type=file]") // HTML文書内のファイル入力タグを見つけます。
+const fileInput = document.querySelector("input[type=file]") // HTML内のファイル入力タグ
 fileInput.addEventListener("change", () => {
-    // ユーザーがアップロードするファイルを選択すると、以下の処理が実行されます。
     const [file] = fileInput.files
+    
+    // ##### メタデータ出力 #####
+    console.log("MIME type: " + file.type) // ファイル種別（テキスト、画像、PDFなど）
+    console.log("File size: " + file.size) // ファイルサイズ（バイト単位）
+    console.log("Modified: " + file.lastModifiedDate) // 最終更新日時
+    // ##### ファイル情報の出力 #####
     const reader = new FileReader()
-    reader.addEventListener("load", () => {
-        // コンソールにJavaScriptエンジンがファイルにアクセスできるようになったことを示します。
-        console.log(reader.result)
-    })
+    reader.addEventListener("load", () => { console.log(reader.result) })
     reader.readAsText(file)
-})
-
-// ################################
-// ##### ファイルのメタデータ取得 #####
-// ################################
-const fileInput = document.querySelector("input[type=file]") // HTML文書内のファイル入力タグを見つけます。
-fileInput.addEventListener("change", () => {
-    const [file] = fileInput.files
-    console.log("MIME type: " + file.type)
-    console.log("File size: " + file.size)
-    console.log("Modified: " + file.lastModifiedDate)
 })
 ```
 
-| プロパティ              | 内容                                       | 例                                               |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------ |
-| `file.type`             | ファイルの種類を表すMIMEタイプ（文字列）   | `text/plain`、`image/png`、`application/pdf`     |
-| `file.size`             | ファイルの大きさ（**バイト**単位の数値）   | `2048`（＝2KB）                                  |
-| `file.lastModifiedDate` | ファイルの最終更新日時（Dateオブジェクト） | `Tue Nov 24 2026 23:50:00 GMT+0900 (日本標準時)` |
+| プロパティ`file.*` | 内容                                           | 例                                           |
+| ------------------ | ---------------------------------------------- | -------------------------------------------- |
+| `type`             | ファイルの種類を<br>表すMIMEタイプ             | `text/plain`、`image/png`、`application/pdf` |
+| `size`             | ファイルの大きさ                               | `2048`（＝2KB）                              |
+| `lastModifiedDate` | ファイルの最終更新日時<br>（Dateオブジェクト） | `Tue Nov 24 2026 23:50:00 GMT+0900`          |
 
-- 上記例のように、ユーザは意図的にファイルの共有を選択しており、またファイルAPIではファイル自体の操作は許可されていません。この制限により、悪意のあるJavaScriptがディスク上のファイルにウイルスを注入するといったことが防止され、特にJavaScriptコードに対してファイルがどのディレクトリ（フォルダ）から読み込まれたのかを**知らせません**。
+- 上記例のように、ユーザは意図的にファイルの共有を選択しており、また<font color=red>ファイルAPIではファイル自体の操作は許可されていません</font>。この制限により、悪意のあるJavaScriptがディスク上のファイルにウイルスを注入するといったことが防止され、特にJavaScriptコードに対してファイルがどのディレクトリ（フォルダ）から読み込まれたのかを<b>知らせません</b>。
 
 ### WebStorage
 
-- 
+- JavaScriptでは、ファイルAPIの他にWebStrageのアクセスも存在する。**最大5MB**までのテキストを`Key-Value`のペアとしてディスクに書き込むことができます。
+- <font color=red>WebStrorageでは悪意のあるコードとして実行されることはありません</font>。ブラウザは各Webアプリにディスク上の固有のストレージ領域が割り当てられ、ストレージに書き込まれたコンテンツは**不活性**であることを保証します。
+- windowオブジェクトには<b>`localStorage`</b>と<b>`sessionStorage`</b>という2つのストレージオブジェクトがあり、変数を通してアクセスできます。
+- <font color=red>JavaScriptからいつでも読めるので、XSSがあれば中身を盗まれます</font>。CookieのHttpOnlyのような保護がないため、**セッションIDや認証トークンは保存しない**のが原則です。
+
+**localStorageとsessionStorageの比較**
+
+| 観点     | `localStorage`                                                   | `sessionStorage`                                         |
+| -------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| 保持期間 | **明示的に削除するまで残る**                                     | **タブを閉じると消える**                                 |
+| 共有範囲 | 同じオリジンの**すべてのタブ・<br>ウィンドウで共有**             | 同じオリジンでも**タブごとに別の領域**                   |
+| 保存容量 | オリジンごとに最大5MB                                            | オリジンごとに最大5MB                                    |
+| 主な用途 | 次に来たときにも残したいデータ<br>（買い物かご、表示テーマ設定） | そのタブにいる間だけ使うデータ<br>（入力途中のフォーム） |
+
+**サンプルコード**
+
+```javascript
+//##### localStorage #####
+// データ取得
+const shoppingCartData = localStorage.getItem("shoppingCart") || "[]"
+const shoppingCart = JSON.parse(shoppingCartData)
+
+// データ保存
+shoppingCart.push({
+    item: "Tenor Saxophone",
+    sku: "CO9XXVHV35",
+    quantity: 1,
+    price: "219.99"
+})
+localStorage.setItem("shoppingCart", JSON.stringify(shoppingCart))
+
+//##### sessionStorage #####
+const username = sessionStorage.getItem('username'); // データの取得
+sessionStorage.setItem('username', 'John'); // データの保存
+sessionStorage.removeItem('username'); // データの削除
+```
 
 ### Indexed DB
 
-- 
+- WebStorageの他に、`IndexedDB`と呼ばれるオブジェクトがあり、より大規模で構造化された操作を可能にします。従来のDBと同様の方法でトランザクションを使用します。
+- WebStorageと同様、<font color=red>`IndexedDB`もまた同一オリジンポリシーに従っており、悪意のあるWebサイトがクライアント側から機密データを収集されることを防ぎます</font>。そのため、WebアプリによってDBに書き込まれたデータは、そのWebアプリのみが読み取ることができます。
+
+**サンプルコード**
+
+```javascript
+const request = window.indexedDB.open("shoppingCart", 1); // 1. データアクセス
+request.onsuccess = (event) => {
+    const db = event.target.result;
+    db.transaction(["items"], "readwrite") // 2. トランザクション開始
+        .objectStore("items") // 3. itemsオブジェクト取得
+        .add({ // 4. データ保存
+            item: "Tenor Saxophone",
+            sku: "CO9XXVHV35",
+            quantity: 1,
+            price: "219.99"
+        })
+}
+```
 
 <div style="page-break-before: always;"></div>
 
