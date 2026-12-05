@@ -323,6 +323,9 @@ request.onsuccess = (event) => {
 ```mermaid
 ---
 title: 【Cookieの処理フロー】
+config:
+  sequence:
+    mirrorActors: false
 ---
 sequenceDiagram
     autonumber
@@ -373,17 +376,19 @@ sequenceDiagram
   3. 以降、Webサイトとのやり取りのたびにセッション情報がCookieヘッダーに書き戻され、Webアプリがユーザを認識できるようになります。これは<font color=red><b>①有効期限が切れる</b>、または<b>②ユーザかサーバがCookieを削除する</b>まで続きます</font>。
 - クッキーは機密データを保存するために使用されるため、ブラウザはドメインごとに分離されるようにします。そして、サブドメインがある場合はさらに複雑になります。サブドメインごとに読み取り許可する情報がある場合などは第7章で説明します。
 
-### セキュアなクッキー
+<div style="page-break-before: always;"></div>
+
+### HTTPS通信の強制（`Secure`属性）
 
 - <u>Webアプリは悪意のある侵入者によって傍受および読み取られることがないようにする必要があります</u>。一般的にHTTPSの設定には①ドメイン登録、②証明書の生成、③Webサーバー上での証明書のホスティング、の3つが必要です。これにより、ブラウザは証明書に添付された暗号化キーを使用してHTTPS接続を行うことができます。
-- HTTPS経由でクッキーを送信することでクッキーが盗まれるのを防ぐことができます。HTTPSを強制するために`Cookie`に`Secure`属性を追加し、ブラウザがHTTPSリクエストを行う場合にのみCookieを送信するように設定します。
+- HTTPS経由でクッキーを送信することでクッキーが盗まれるのを防ぐことができます。<font color=red>HTTPSを強制するために`Cookie`に`Secure`属性を追加し、ブラウザがHTTPSリクエストを行う場合にのみCookieを送信するように設定</font>します。
   ```bash
   HTTP/2.0 200 OK
   Content-Type: text/html
   Set-Cookie: session_id=9264be3c7df125; Secure # HTTPS通信を強制（ブラウザに指示）
   ```
 
-### HttpOnlyクッキー
+### JSからのCookieアクセスの制御（`HttpOnly`属性）
 
 - Cookieは<font color=red>デフォルトではブラウザで実行されているJavaScriptからもアクセス可能です</font>。一般的にJavaScriptがCookieを操作する必要性はほとんどなく、XSSによるクッキー盗難のリスクがあります。そこで、`HttpOnly`属性を設定し、ブラウザにJavaScriptがそのクッキー値にアクセスできないように指示する必要があります。
   ```bash
@@ -393,15 +398,50 @@ sequenceDiagram
   ```
 - <font color=red>基本的には`Secure`属性と`HttpOnly`属性は必ず一緒に使用してください</font>。
 
-### SameSite属性
+### クッキー送信の制御（`SameSite`属性）
 
-- 
+| Same<br>Site | 同一<br>サイト | 他サイト<br>GET | 他サイト POST / fetch | iframe | Secure<br>必須 | 主な用途                   |
+| ------------ | :------------: | :-------------: | :-------------------: | :----: | :------------: | -------------------------- |
+| Strict       |       ✅        |        ❌        |           ❌           |   ❌    |       ❌        | 高セキュリティな管理画面   |
+| Lax          |       ✅        |        ✅        |           ❌           |   ❌    |       ❌        | 一般的なログインセッション |
+| None         |       ✅        |        ✅        |           ✅           |   ✅    |       ✅        | 外部連携 / iframe / SSO    |
 
-### 有効期限付きクッキー
+- インターネット上のすべてのリンクが無害なことはなく、攻撃者は**クロスサイトリクエストフォージェリ（CSRF）** 攻撃を使用して、悪意を持って作成されたリンクがあなたのサイトに貼られ、クッキーが添付されたHTTPリクエストが生成される可能性があります。例えば、<u>誤ってリンクをクリックした場合でも被害者のソーシャルメディアページにクリックイベントを投稿したり、アカウントを削除するように仕向けたりします</u>。
+- CSRFを防ぐ仕組みとして`SameSite`属性があり、「**Cookieを送信するかどうか**」を制御します。
+  - `SameSite=Strict`：同一サイトからのリクエストにのみCookieを送信。<font color=red>外部サイトからリンクで飛んできた場合もCookieが送られない</font>。
+    ```bash
+    HTTP/2.0 200 OK
+    Content-Type: text/html
+    Set-Cookie: session_id=9264be3c7df1250; Secure; HttpOnly; 
+        SameSite=Strict # 同一サイトのみCookie送信
+    ```
+  - `SameSite=Lax`：`<a>`タグのリンクやGETリクエストのみCookieを送信。<font color=red>POST、PUT、DELETEなどの他のメソッドではCookie**なし**で送信</font>。最新のブラウザのデフォルト設定。
+    ```bash
+    HTTP/2.0 200 OK
+    Content-Type: text/html
+    Set-Cookie: session_id=9264be3c7df1250; Secure; HttpOnly;
+        SameSite=Lax # 同一サイト、またはGETリクエストのみCookie送信
+    ```
 
-- 
+### 有効期限付きクッキー（`Expires`属性、`Max-Age`属性）
 
-### クッキーの無効化
+- クッキーは一定期間後に有効期限が切れるように設定すべきであり、その設定は`Expires`属性で設定可能です。
+  ```bash
+  HTTP/2.0 200 OK
+  Content-Type: text/html
+  Set-Cookie: session_id=9264be3c7df12505; Secure; HttpOnly; SameSite=Lax;
+    Expires=Sat, 14 Mar 2026 03:14:15 GMT # 指定日付以降にCookieを破棄
+  ```
+- また`Max-Age`属性を使用して、クッキーが有効感秒数を設定することもできます。
+  ```bash
+  HTTP/2.0 200 OK
+  Content-Type: text/html
+  Set-Cookie: session_id=9264be3c7df12505; Secure; HttpOnly; SameSite=Lax;
+    Max-Age=604800 # 604,800秒後（1週間後）にCookieを破棄
+  ```
+- 【**ヒント**】長時間のログインはセキュリティリスクになるため、セッションクッキーは適時に期限切れにする必要があります。**`Expires`や`Max-Age`がないとブラウザやOSは無期限にクッキーを保持します**。
+
+### クッキーの無効化（`Max-Age=-1`）
 
 - 
 
