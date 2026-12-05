@@ -1,7 +1,16 @@
 <div class=chap6>
 
-
 # ブラウザの脆弱性
+
+<div style="padding: 15px 15px 0px 15px; border: 2px solid; border-radius: 5px;">
+この章では以下の項目について説明します。
+<ol>
+    <li>クロスサイトスクリプティング（XSS）の防御方法</li>
+    <li>クロスサイトリクエストフォージェリ（CSRF）の防御方法</li>
+    <li>Webサイトがクリックジャッキング攻撃に使われるのを防ぐ方法</li>
+    <li>クロスサイトスクリプトインクルージョン（XSSI）脆弱性の防止方法</li>
+</ol>
+</div>
 
 ## クロスサイトスクリプティング（XSS）
 
