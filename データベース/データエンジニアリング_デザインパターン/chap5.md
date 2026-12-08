@@ -29,7 +29,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：動的ジョイン（Dynamic Joiner）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -41,7 +73,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：メタデータ装飾（Metadata Decorator）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -53,7 +117,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：ローカル集約（Local Aggregator）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -65,7 +161,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：ステートフルセッション分割（Stateful Sessionizer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -77,7 +205,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：FIFO順序付け（FIFO Orderer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 

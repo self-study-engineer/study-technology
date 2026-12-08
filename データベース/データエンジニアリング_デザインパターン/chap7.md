@@ -27,7 +27,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：インプレース上書き（In-Place Overwriter）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -39,7 +71,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：リソースへの細粒度アクセス制御（Fine-Grained Accessor for Resources）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -51,11 +115,59 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：匿名化（Anonymizer）
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：擬似匿名化（Pseudo-Anonymizer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -67,7 +179,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：シークレットレス接続（Secretless Connector）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 

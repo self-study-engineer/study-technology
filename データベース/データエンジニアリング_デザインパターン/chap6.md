@@ -26,7 +26,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：分離シーケンサ（Isolated Sequencer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -38,7 +70,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：非整列ファンイン（Unaligned Fan-In）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -50,7 +114,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：排他的選択（Exclusive Choice）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -62,7 +158,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：並列ランナ（Concurrent Runner）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 

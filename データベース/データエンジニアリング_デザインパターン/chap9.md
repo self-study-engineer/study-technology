@@ -23,7 +23,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：制約強制（Constraints Enforcer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -35,7 +67,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：スキーマ移行（Schema Migrator）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -47,7 +111,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：オンライン観測（Online Observer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 

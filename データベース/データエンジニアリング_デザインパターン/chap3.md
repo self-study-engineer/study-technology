@@ -26,11 +26,43 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ## 重複レコード（Duplicated Records）
 
 - 
 
 ### パターン：ウィンドウ内重複排除（Windowed Deduplicator）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -42,7 +74,39 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ### パターン：静的遅延データ統合（Static Late Data Integrator）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
@@ -58,11 +122,43 @@
 
 - 
 
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
+
+- 
+
 ## 耐故障性（Fault Tolerance）
 
 - 
 
 ### パターン：チェックポインタ（Checkpointer）
+
+- 
+
+#### 問題 <!-- omit in toc -->
+
+- 
+
+#### 解決方法 <!-- omit in toc -->
+
+- 
+
+#### 影響 <!-- omit in toc -->
+
+- 
+
+#### 例 <!-- omit in toc -->
 
 - 
 
