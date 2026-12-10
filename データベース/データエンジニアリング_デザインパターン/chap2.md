@@ -53,27 +53,32 @@
 - 【**注意すべき課題2：データの一貫性**】<font color=red>フルローダパターンに関するもう一つのリスクはデータの一貫性が失われることだ。データを完全に上書きしなければならない</font>ので毎回「削除して挿入する」形でデータを置き換えたくなるだろう。例えば、データのロードがデータ抽出パイプラインと同時に実行された場合、コンシューマはデータの一部だけ処理することになるかもしれないし、全くデータが得られないかもしれない。トランザクションを用いればデータの可視性が自動的に制御されるので、この問題を簡単に緩和できる。データストアがトランザクションをサポートしていないなら、ビューなどの単一のデータアクセスポイントを用いて、背後にある隠れた物理的な構造だけを操作する。
 - また、**予期せぬ問題が発生した場合、古いバージョンのデータセットが必要になるかもしれない**ことに注意しよう。例えば、注意すべき課題2の対策において、同じテーブルを2つ用意し、今日と昨日それぞれのデータを持たせることで、**タイムトラベル機能**を実装することもできる。
 
+<img src="images/2-1.png" width=90%>
+
 #### 例 <!-- omit in toc -->
 
 - まず、同一もしくは互換性のある2つのデータストア間でデータセットを取り込む場合を考える。この場合には単純にスクリプトを書いて、ランタイムサービスにデプロイすれば良い。
-  - 【**例2-1：AWSのS3バケットから別のバケットにファイルロードする**】
-  ```bash
-  aws s3 sync s3://input-bucket s3://output-bucket --delete
-  ```
-  - 【**例2-2：Apache Sparkの読み込みと書き出しAPIを用いたDelta Lakeテーブル書き出し**】
-  ```bash
-  input_data = spark.read.schema(input_data_schema).json("s3://devices/list")
-  input_data.write.format("delta").save("s3://master/devices")
-  ```
-  - 【**例2-3：Apache AirflowのCOPY式を用いたデータ取り込み**】
-  ```sql
-  COPY devices_${version} FROM '/data_to_load/dataset.csv' CSV DELIMITER ';' HEADER;
-  ```
-  - 【**例2-4：PostgreSQLを用いたdevicesビューの作成・置換**】
-  ```sql
-  CREATE OR REPLACE VIEW devices AS SELECT * FROM devices_${version}
-  ```
-- 
+  - 【**例2-1：AWSのS3バケットから別のバケットにファイルロードする**】下記コマンドはバケットの内容を自動的に同期する。転送元に存在しないオブジェクトが転送先に存在する場合、転送先から全て削除する（引数`--delete`）。
+    ```bash
+    aws s3 sync s3://input-bucket s3://output-bucket --delete
+    ```
+  - 例2-1の **`aws s3 sync`コマンドは単純にデータセットを移動するには最適**だが、**データロード時に並列処理や分散処理を追加したい場合はApache Sparkが有効**である。Apache Spark（バッチ処理、ストリーミング処理）であれば、データ取り込み量が急激に増大したとしても計算基盤を拡大できるならデータ取り込みジョブに悪影響を与えることはない。
+  - また、<u>Delta Lake（ストレージ層、テーブル形式）のようなParquet形式の**①トランザクション機能**と**②バージョン機能**によって、前述のデータの一貫性問題を自動的に対処できる</u>。
+  - 【**例2-2：Apache Sparkの読み込みと書き出しAPIを用いたDelta Lakeテーブル書き出し**】下記コマンドはApache Sparkの読み込みと書き出しAPIを用いてJSONレコードをDelta Lakeテーブルとして書き出す。
+    ```bash
+    input_data = spark.read.schema(input_data_schema).json("s3://devices/list")
+    input_data.write.format("delta").save("s3://master/devices")
+    ```
+  - 最後に、バージョン管理機能をサポートしないDBでも、フルローダパターンを実装できることを示す。この場合、専用のデータ取り込みタスクとデータ公開タスクが必要になり、実装はやや煩雑になる。
+  - 【**例2-3：PostgreSQLのデータ取り込みとデータ公開**】下記コマンドは明示的にバージョンを付与したテーブルにデータセットを書き出す。
+    ```sql
+    -- ①データ取り込み（devices_${version}テーブル）
+    COPY devices_${version} FROM '/data_to_load/dataset.csv' CSV DELIMITER ';' HEADER;
+    -- ②データ公開（devicesビュー）
+    CREATE OR REPLACE VIEW devices AS SELECT * FROM devices_${version}
+    ```
+
+<div style="page-break-before:always"></div>
 
 ## インクリメンタルロード（Incremental Load）
 
