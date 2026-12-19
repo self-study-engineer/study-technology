@@ -375,11 +375,9 @@ flowchart LR
 - コンシューマ（データを処理する側）は作成された`_SUCCESS`ファイルを準備マーカとして使用する。Apache Airflowを使用するなら`FileSensor`の条件として定義する。
 - 【**例2-25：準備マーカの実装**】存在チェックし、実行適否を判断する。
   ```python
-  FileSensor(
-    task_id="wait_for_file",
+  FileSensor(task_id="wait_for_file",
     filepath=f'{input_data_file_path}/_SUCESS',
-    mode='reschedule',
-    # ...
+    mode='reschedule', # ...
   )
   ```
 - 例2-25の効果は次のとおり。データを処理できるタスクが他にあるのにオーケストレーションレイヤがデータを待ち続けることがないようにするにはこの設定が重要である。一方で、データ処理ジョブが準備マーカをサポートしていない場合、準備マーカを作成する必要があるう。
@@ -388,20 +386,13 @@ flowchart LR
   @task
   def delete_dataset():
     shutil.rmtree(dataset_dir, ignore_errors=True)
-  
   @task
   def generate_dataset():
-    rows = [
-      {'browser': 'Firefox', 'version': '22.0'},
-      {'browser': 'Chrome', 'version': '10.0'},
-      {'browser': 'Safari', 'version': '9.0'}
-    ]
     Path(dataset_dir).mkdir(parents=True, exist_ok=True)
     with open(f'{dataset_dir}/dataset.json', 'w') as dataset_file:
-      for row in rows:
+      for row in ["""firefox, chrome, safari"""]:
         dataset_file.write(json.dumps(row))
         dataset_file.write('\n')
-
   @task
   def create_readiness_file():
     with open(f'{dataset_dir}/COMPLETED', 'w') as marker_file:
