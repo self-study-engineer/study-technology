@@ -2,6 +2,9 @@
 
 # データの価値に関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [データリッチ化（Data Enrichment）](#データリッチ化data-enrichment)
   - [パターン：静的ジョイン（Static Joiner）](#パターン静的ジョインstatic-joiner)
   - [パターン：動的ジョイン（Dynamic Joiner）](#パターン動的ジョインdynamic-joiner)

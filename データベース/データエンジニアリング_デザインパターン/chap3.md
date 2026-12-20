@@ -2,6 +2,9 @@
 
 # エラー管理に関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [処理できなかったレコード（Unprocessable Records）](#処理できなかったレコードunprocessable-records)
   - [パターン：デッドレター（Dead-Letter）](#パターンデッドレターdead-letter)
 - [重複レコード（Duplicated Records）](#重複レコードduplicated-records)

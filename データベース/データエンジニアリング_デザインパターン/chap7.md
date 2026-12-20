@@ -2,6 +2,9 @@
 
 # データセキュリティに関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [データ削除（Data Removal）](#データ削除data-removal)
   - [パターン：垂直分割（Vertical Partitioner）](#パターン垂直分割vertical-partitioner)
   - [パターン：インプレース上書き（In-Place Overwriter）](#パターンインプレース上書きin-place-overwriter)

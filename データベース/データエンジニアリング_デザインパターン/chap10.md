@@ -2,6 +2,9 @@
 
 # データ観測に関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [データ検出（Data Detector）](#データ検出data-detector)
   - [パターン：フロー中断検出（Flow Interruption Detector）](#パターンフロー中断検出flow-interruption-detector)
   - [パターン：スキュー検出（Skew Detector）](#パターンスキュー検出skew-detector)

@@ -2,6 +2,9 @@
 
 # データフローに関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [シーケンス（Sequence）](#シーケンスsequence)
   - [パターン：ローカルシーケンサ（Local Sequencer）](#パターンローカルシーケンサlocal-sequencer)
   - [パターン：分離シーケンサ（Isolated Sequencer）](#パターン分離シーケンサisolated-sequencer)

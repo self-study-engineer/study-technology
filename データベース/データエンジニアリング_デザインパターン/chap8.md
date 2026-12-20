@@ -2,6 +2,9 @@
 
 # データストレージに関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [パーティション分割（Partitioning）](#パーティション分割partitioning)
   - [パターン：水平分割（Horizontal Partitioner）](#パターン水平分割horizontal-partitioner)
   - [パターン：垂直分割（Vertical Partitioner）](#パターン垂直分割vertical-partitioner)

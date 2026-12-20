@@ -2,6 +2,9 @@
 
 # データ品質に関するデザインパターン <!-- omit in toc -->
 
+- 
+
+#### 目次
 - [品質の強制（Quality Enforcement）](#品質の強制quality-enforcement)
   - [パターン：AWAP（Audit-Write-Audit-Publish：監査-書き出し-監査-公開）](#パターンawapaudit-write-audit-publish監査-書き出し-監査-公開)
   - [パターン：制約強制（Constraints Enforcer）](#パターン制約強制constraints-enforcer)
