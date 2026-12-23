@@ -64,6 +64,8 @@
 
 - 
 
+<div style="page-break-before:always"></div>
+
 ## 更新（Updates）
 
 - 
@@ -108,6 +110,8 @@
 
 - 
 
+<div style="page-break-before:always"></div>
+
 ## データベース（Database）
 
 - 
@@ -151,6 +155,8 @@
 #### 例 <!-- omit in toc -->
 
 - 
+
+<div style="page-break-before:always"></div>
 
 ## 普遍データセット（Immutable Dataset）
 
