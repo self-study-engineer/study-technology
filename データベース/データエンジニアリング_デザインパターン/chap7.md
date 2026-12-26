@@ -64,7 +64,41 @@
 
 #### 例 <!-- omit in toc -->
 
-- 
+- 垂直分割パターンをApache Kafka、Apache Spark、Delta Lakeを用いて実装する方法を見ていく。まず受信レコードを分割するジョブを考える。
+- 【**例7-1：カラムベースの分割**】訪問データセットからユーザ情報を削除し、ユーザコンテキスト（`context`）のユーザ情報（`user`）を削除して変換する。
+  ```python
+  def split_visit_attributes(visits_to_save: DataFrame, batch_number: int):
+    visits_to_save.persist()
+    visits_without_user_context = (visits_to_save
+      .filter('user_id IS NOT NULL AND context.user.login IS NOT NULL')
+      .withColumh('context', F.col('context').dropFields('user'))
+      .select(F.col('visit_id').alias('key'), F.to_json(F.struct('*')).alias('value'))
+    )
+    user_context_to_save = (visits_without_user_context
+      .selectExpr('context.user.*', 'user_id')
+      .select(F.col('user_id').alias('key'), F.to_json(F.struct('*')).alias('value'))
+    )
+    visits_to_save.unpersist()
+  ```
+- 次に分割されたユーザコンテキストをマージ（`merge`）して重複排除を行い、Delta Lakeテーブルに変換する。
+- 【**例7-2：重複排除（deduplicate）とDelta Lakeテーブルへの変換**】
+  ```python
+  def save_most_recent_user_context(context_to_save: DataFrame, batch_number: int):
+    deduplicated_context = context_to_save.dropDuplicates(['user_id']).alias('new')
+
+    current_table = DeltaTable.forPath(spark_session, get_delta_users_table_dir())
+    current_talbe.alias('current')
+      .merge(deduplicated_context, 'current.user_id = new.user_id')
+      .whenMatchedUpdateAll().whenNotMatchedInsertAll()
+      .execute()
+  ```
+- 例7-1,2でデータ削除の準備が完了したため、次にデータ削除処理を行う。
+- 【**例7-3：テーブル削除**】Delta Lakeテーブルにdeleteを用いる。このとき、<font color=red>追加で保持期間を超えた削除済みユーザのファイル削除（VACUUM操作）も必要</font>になる。そうしないと、<u>テーブルの旧バージョンからユーザデータを取り出すことができてしまう</u>。
+  ```python
+  user_id_to_delete = '140665101097856_0316986e-9e7c-448f-9aac-5727dde96537'
+  user_table = DeltaTable.forPath(spark_session, get_delta_users_table_dir())
+  users_table.delete(f'user_id="{user_id_to_delete}"')
+  ```
 
 <div style="page-break-before:always"></div>
 
@@ -110,7 +144,28 @@ flowchart LR
 
 #### 例 <!-- omit in toc -->
 
-- 
+- インプレース上書きパターンの複雑さを理解するために、Apache Sparkを使ってDeltaほうでLakeとJSONファイル形式のレコードを削除する方法を見る。
+- 【**例7-5：Apache Sparkジョブを用いた特定ユーザを含むJSON形式のレコード削除**】
+  ```python
+  # user_id取得
+  input_raw_data = spark_session.read.text(get_input_table_dir())
+  df_w_user_column = input_raw_data.withColumn('user', F.from_json('value', 'user_id STRING'))
+
+  # userレコード
+  user_id = '1339621130423168_029fba78-15dc-4944-9f65-00636566f75b'
+  to_save = df_w_user_column.filter(f'user.user_id != "{user_id}"').select('value')
+  to_save.write.mode('overwrite').format('text').save(get_staging_table_dir())
+  ```
+- 例7-5の注意点は3つある。
+  - 【**1つ目の注意点**】データセットを変更したくないのでテキストAPI（最もシンプルなAPI）を使っている
+  - 【**2つ目の注意点**】メモリを節約するためにフィルタ（`filter`）で属性（ここでは`user_id`）だけを抽出していること
+  - 【**3つ目の注意点**】ライタはまずデータセットをステージング領域に生成してから、ファイル名変更操作を用いて最終出力に昇格させる。
+- 【**例7-6：AWS CLIを用いたデータセットの公開**】
+  ```bash
+  aws s3 rm ${BUCKET}/output --recursive # 公開データセット削除
+  aws s3 mv ${BUCKET}/staging ${BUCKET}/output --recursive # ステージング領域のデータセットを公開
+  ```
+- 【**補足：ロールバック不能**】ステージングを用いたアプローチについて、データ削除作業にバグがあり、再実行することになったとする。この場合、元のデータセットはすでに上書き（処理が正常終了）してしまっているので使えない。<font color=red>この問題を軽減するには「**4.4.1 プロキシパターン**」を用いるか、インフラレベルでのデータ分割（バージョンニング、タイムトラベル機能）を有効にするといい</font>。
 
 <div style="page-break-before:always"></div>
 
@@ -149,10 +204,7 @@ flowchart LR
   ```sql
   CREATE FUNCTION ip_mask(ip STRING)
     RETURN CASE WHEN is_member('engineers') THEN ip ELSE '.' END;
-  
-  CREATE TABLE visits (
-    visit_id STRING,
-    ip STRING MASK ip_mask);
+  CREATE TABLE visits (visit_id STRING, ip STRING MASK ip_mask);
   ```
 - カラムレベル（列方向）のセキュリティでは細かいレベルのアクセス保護は完全にはできないが、レコードレベル（行方向）のセキュリティを組み合わせることで完全なものにすることができる。レコードレベルのアプローチは多くの場合、動的な関数を用いて実行されるクエリにその場で`WHERE`条件を追加する。
 - 【**例7-9：ビュー（`VIEW`）を用いたレコードレベルのアクセス制御**】現在のログインアカウントのレコード情報のみ取得
