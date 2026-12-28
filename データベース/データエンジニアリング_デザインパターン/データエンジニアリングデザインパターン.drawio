@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/27.0.9 Chrome/134.0.6998.205 Electron/35.4.0 Safari/537.36" version="27.0.9" pages="2">
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/27.0.9 Chrome/134.0.6998.205 Electron/35.4.0 Safari/537.36" version="27.0.9" pages="3">
   <diagram name="ページ1" id="YW8_n-P56lGzGpnPyN-N">
     <mxGraphModel dx="976" dy="761" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="960" math="0" shadow="0">
       <root>
@@ -246,6 +246,79 @@
         </mxCell>
         <mxCell id="n3" value="&lt;b&gt;実装例&lt;/b&gt;&lt;br&gt;・AirflowのREST APIで&lt;b&gt;DAG Run&lt;/b&gt;を作成する（イベント内容は conf で渡す）&lt;br&gt;・原則は「1イベント→1DAG」。同じデータを使うワークロードが複数あれば、&lt;font color=&quot;#D32F2F&quot;&gt;&lt;b&gt;複数のDAGを起動しても良い&lt;/b&gt;&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#FFFFFF;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;fontSize=14;fontColor=#333333;" parent="1" vertex="1">
           <mxGeometry x="910" y="710" width="450" height="150" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="3-1 デッドレター" id="dead-letter-b6fedffe">
+    <mxGraphModel dx="976" dy="761" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="g6QhS8f7vK4ZM1LIpAVn-1" value="エラー処理ロジック" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=3;fontSize=24;verticalAlign=top;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="160" y="17" width="690" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="job" value="データ処理ジョブ" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=24;fontStyle=1;fillColor=#D9D9D9;strokeColor=#333333;strokeWidth=3;fontColor=#1A1A1A;" parent="1" vertex="1">
+          <mxGeometry x="200" y="60" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="メイン&lt;br&gt;データセット" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=16;direction=south;fontSize=24;fontStyle=1;fillColor=#8C8C8C;strokeColor=#333333;strokeWidth=3;fontColor=#FFFFFF;" parent="1" vertex="1">
+          <mxGeometry x="580" y="60" width="190" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dlq" value="デッドレター&lt;br&gt;ストレージ" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=16;fontSize=24;fontStyle=1;fillColor=#3A3A3A;strokeColor=#1A1A1A;strokeWidth=3;fontColor=#FFFFFF;" parent="1" vertex="1">
+          <mxGeometry x="560" y="222" width="190" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="replay" value="データ再実行&lt;br&gt;パイプライン" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=24;fontStyle=1;fillColor=#D9D9D9;strokeColor=#333333;strokeWidth=3;fontColor=#1A1A1A;" parent="1" vertex="1">
+          <mxGeometry x="860" y="227" width="210" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="sep" value="" style="endArrow=none;html=1;dashed=1;dashPattern=6 4;strokeWidth=2;strokeColor=#333333;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="170" y="200" as="sourcePoint" />
+            <mxPoint x="1100" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_job_main" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=4;strokeColor=#333333;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" parent="1" source="job" target="main" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_job_dlq" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=4;strokeColor=#333333;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" parent="1" source="job" target="dlq" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="110" />
+              <mxPoint x="500" y="282" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dlq_replay" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=4;strokeColor=#333333;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="dlq" target="replay" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_replay_main" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=4;strokeColor=#333333;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" parent="1" source="replay" target="main" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="965" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dlq_mon" value="" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=2 3;strokeWidth=4;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="dlq" target="mon" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g6QhS8f7vK4ZM1LIpAVn-2" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="535" y="368" width="240" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="mon" value="監視とアラート" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=24;fontStyle=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=3;fontColor=#1A1A1A;verticalAlign=bottom;spacingBottom=14;" parent="g6QhS8f7vK4ZM1LIpAVn-2" vertex="1">
+          <mxGeometry y="10" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="chart" value="" style="endArrow=none;html=1;rounded=0;strokeWidth=3;strokeColor=#333333;fontStyle=1" parent="g6QhS8f7vK4ZM1LIpAVn-2" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="55" y="115" as="sourcePoint" />
+            <mxPoint x="55" y="115" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="55" y="75" />
+              <mxPoint x="95" y="45" />
+              <mxPoint x="125" y="65" />
+              <mxPoint x="165" y="28" />
+              <mxPoint x="185" y="50" />
+              <mxPoint x="185" y="115" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
