@@ -215,14 +215,45 @@ flowchart LR
 
 #### 影響 <!-- omit in toc -->
 
+<img src="images/7-2-1-2.png" width=95%>
+
 - この機能はDBでネイティブにサポートされているので、これまで見てきた他のパターンに比べて欠点は少ない。
 - 【**レコードレベルのセキュリティの限界**】<font color=red>レコードレベルセキュリティ実装のほとんどは接続セッションから直接取得できる属性による制限しか実装できない</font>。使用できる属性は<u>ユーザー名、ユーザーグループ、IPなど</u>である。
-- 【**データ型**】カラムが入れ子構造の複雑な方を持つ場合、単純なカラムベースのアクセス戦略を適用できない場合がある。カラムに基づく権限はカラムを参照するので、入れ子になった属性にこの方法を適用するには、①入れ子構造を解除して別テーブルとして公開するか、②**8.3.2 データセット実体化パターン**を使用する。
+- 【**データ型**】カラムが入れ子構造の複雑な型を持つ場合、単純なカラムベースのアクセス戦略を適用できない場合がある。カラムに基づく権限はカラムを参照するので、入れ子になった属性にこの方法を適用するには、①入れ子構造を解除して別テーブルとして公開するか、②**8.3.2 データセット実体化パターン**を使用する。
 - 【**クエリのオーバーヘッド**】レコード/カラムレベルのセキュリティ保護は保護されたテーブルに対して実行されるクエリに動的に追加されるSQL関数として表現される場合が多い。オーバーヘッドによって予期せぬ遅延が発生する場合は「**8.3.2 データセット実体化パターン**」を使用することで軽減できる。具体的には、ユーザまたはグループが読み込みを許可されているデータのみを持つ専用のテーブル（`TABLE`）またはビュー（`VIEW`）を作成する。ただし、データセット実体化パターンでも制限や問題があり、「**データの重複**」や「**アクセスグループに対するガバナンス**」の2つがある。
+
+<div style="page-break-before:always"></div>
 
 #### 例 <!-- omit in toc -->
 
-- 
+- PostgreSQLは素晴らしいOSSのDBで絡むレベルとレコードレベルの両方のアクセスポリシーをサポートする。
+- 【**例7-10：カラムレベルでのアクセス制御**】`dedp`スキーマの`users`テーブルにおいて、`user_a`がアクセス可能なカラムを制限する。
+  ```sql
+  GRANT SELECT(id, login, registered_datetime) ON dedp.users TO user_a;
+  ```
+- 【**例7-11：レコードレベルでのアクセス制御**】`dedp`スキーマの`users`テーブルは`login=current_user`の条件に一致するレコードのみにアクセスできるポリシーを作成する。
+  ```sql
+  ALTER TABLE dedp.users ENABLE ROW LEVEL SECURITY; -- RLS設定
+  CREATE POLICY user_row_access ON dedp.users USING (login = current_user); 
+  ```
+- PostgreSQLの他にも、NoSQL DBである`AWS DynamoDB`はレコードレベルアクセスをサポートする。
+- 【**例7-12：`DynamoDB`における`IAM`アクセスポリシー**】`IAM（Identity and Access Management）`ポリシーを用いてレコードアクセスポリシーを実装
+  ```json
+  {
+    "Statement":[{
+      "Sid": ...,
+      "Effect": "Allow",
+      "Action": [...],
+      "Resource": ["arn:aws:dynamodb:us-west-1:123456789012:table/users"],
+      "Condition":{
+        "ForAllValues:StringEquals":{
+          "dynamodb:LeadingKeys":["${www.amazon.com:user_id}"]
+        }
+      }
+    }]
+  }
+  ```
+- 例7-12において、DynamoDBの`Condition`ではdynamodb:LeadingKeys」を使用しており、各ユーザは自分の`user_id`値（`${www.amazon.com:user_id}`）で始まるレコードのみを読むことができる。
 
 <div style="page-break-before:always"></div>
 
@@ -306,7 +337,9 @@ flowchart LR
 
 #### 例 <!-- omit in toc -->
 
-- 
+- リソースへの細粒度アクセス制御パターンを理解するためにS3バケットからデータを読み込むときの挙動を見る。
+- 【**例7-16：**】テスト対象のバケットにアクセスできない場合には
+
 
 <div style="page-break-before:always"></div>
 
