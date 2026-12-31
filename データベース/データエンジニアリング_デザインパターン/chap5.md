@@ -100,11 +100,51 @@
 - 【**ドメイン分割**】ラッパーパターンは<font color=red>与えられたドメイン属性を「<b>①生データ</b>」と「<b>②ラップされたデータ</b>」の2つに分割するため、論理的な帰結として1つのドメインが分割されてしまう</font>。そのため、コンシューマはデータがこの2種類にあることを認識しておく必要がある。この時の<u>1つの管理方針として、ラップされたデータは1章で示したシルバーレイヤに属するデータのように扱い、ユーザの混乱を避けるためにユーザに公開しない方法もある</u>。
 - 【**サイズ**】<font color=red>ラッパーパターンを使うと全体のサイズとネットワークトラフィックに影響が発生</font>する。もしデータストレージ形式がデータソースのプロジェクション（投影）をサポートしていれば、制限を緩和することができる。この機能を使って興味のあるカラムを選択し、物理的にそのカラムだけにアクセスするようにデータソースに要求することができる。<u>この方法はDWH（RedshiftやBigQuery）などのカラム型データストレージ（列指向DB）を使用するシステムでは広く用いられる</u>。
 
-<div style="page-break-before:always"></div>
-
 #### 例 <!-- omit in toc -->
 
-- 
+- <font color=red>ラッパーパターンはビジネス関連の属性にも技術関連の属性にも使用できる</font>。後者には実行コンテキストのメタデータ値、例えばジョブバージョンや実行時間などがある。これらの情報は実行時に問題が発生した際のデバッグ情報として使用できる。
+
+<div style="page-break-before:always"></div>
+
+- 【**例5-7：Apache Sparkにおけるカラム追加**】メタデータのラップ処理
+  ```python
+  # 技術的コンテキストの生成
+  visits_w_processing_context = visits
+    .withColumn('processing_context', F.struct(
+      F.lit(job_version).alias('job_version'),  # メタデータ
+      F.lit(batch_number).alias('batch_number') # メタデータ
+    ))
+  # 技術的コンテキストの書き出し
+  visits_to_save = visits_w_processing_context
+    .withColumn('value', F.to_json(
+      F.struct(
+        F.col('value').cast('string').alias('raw_data'),
+        F.col('processing_context'))
+    ))
+  ```
+- 【**例5-8：解決方法セクションの実装2**】構造体`decorated`を用いた入力レコードのリッチ化
+  ```sql
+  SELECT *, NAMED_STRUCT(
+    'is_connected',
+    CASE WHEN context.user.connected_since IS NULL
+      THEN false ELSE true
+    END,
+    'page_referral_key', CONCAT_WS('-', page, context.referral)
+  ) AS decorated -- 構造体
+  FROM input_visits
+  ```
+- 例5-8では`NAMED_STRUCT`関数を使用している。この関数はキー1、値1、キー2、値2、...、キーn、値n、のような形で構造体を構成する便利な方法を提供する。
+- 【**例5-9：解決方法セクションの実装1**】ラップされたデータをテーブルカラムとみなす。
+  ```sql
+  SELECT
+    CASE WHEN context.user.connected_since IS NULL
+      THEN false ELSE true
+    END AS is_connected,
+    CONCAT_WS('-', page, context.referral) AS page_referral_key,
+    STRUCT(visit_id, event_time, user_id, page, context) AS raw
+  FROM input_visits
+  ```
+- 例5-9では、計算した値を個別のテーブルカラムとして扱っている。このように、ラッパーパターンの実装方法によっては、<font color=red>計算して得られたカラムと入力カラムが全て同じレベルになっているため、エンドユーザが生の値と計算された値とを明確に区別できる工夫が必要になる</font>。
 
 <div style="page-break-before:always"></div>
 
