@@ -80,7 +80,69 @@
 
 #### 例 <!-- omit in toc -->
 
-- 
+- デッドレターパターンはストリーム処理のコンテキストで語られることが多いが、それは問題のあるレコードがあってもパイプラインを実行できるからである。
+- 【**例3-1：Apache Flinkのサイド出力機能を用いたデッドレターの出力先を設定**】通常の出力先とは別の場所（`invalid_data_output`）を出力先として設定。
+  ```python
+  invalid_data_output: OutputTag = OutputTag('invalid_visits', Types.STRING())
+  visits: DataStream = data_source.map(MapJsonToReducedVisit(invalid_data_output), Types.STRING())
+  ```
+- 例3-1でデッドレターの出力先を設定した後はデッドレターロジックを実装する。デッドレターは例外処理（`except`）にてサイド出力し、最後に専用のApache Kafkaトピックに書き出す。
+- 【**例3-2：デッドレターロジック実装**】例外処理にてマッピング関数によるサイド出力を行い、最後に全てのサイド出力エントリを取得して専用のApache Kafkaトピックに書き出す。
+  ```python
+  # MapJsonToReducedVisitサイド出力
+  def map_rows(self, json_payload: str) -> str:
+    try:
+      evt = json.loads(json_payload)
+      evt_time = int(datetime.datetime.fromisoformat(evt['event_time']))
+      yield json.dumps({'visit_id': evt['visit_id'], 'event_time': evt_time, 'page': evt['page']})
+    except Exception as e:
+      yield self.invalid_data_output, _wrap_input_with_error(json_payload, e)
+
+  # 有効なデータ
+  kafka_sink_valid_data: KafkaSink = #...
+
+  # 無効なデータ
+  kafka_sink_invalid_data: KafkaSink = #...
+
+  # 訪問データの書き出し
+  visits.get_side_output(invalid_data_output).sink_to(kafka_sink_invalid_data)
+  visits.sink_to(kafka_sink_valid_data)
+  ```
+
+<div style="page-break-before:always"></div>
+
+- Apache Spark SQLとDelta Lakeでのデッドレターパターンの実装例を見る。ここではエラーセーフのCONCATデータ変換を用いる。連結するカラムの1つに値がないような問題があると`NULL`を返す。
+- 【**例3-3：エラーセーフ変換を用いたクエリ版デッドレターパターン**】CONCAT関数で結合したカラムのいずれかが`NULL`の場合、例外を投げるに`NULL`を返す。
+  ```python
+  spark_session.sql('''
+    SELECT type, full_name, version, name_with_version,
+      WHEN (full_name IS NOT NULL OR version IS NOT NULL) AND name_with_version IS NULL
+        THEN false ELSE true
+      END AS is_valid
+    FROM (
+      SELECT type, full_name, version, CONCAT(full_name, version) AS name_with_version
+      FROM devices_to_load
+    )
+  ''')
+  ```
+- 【**例3-4：例3-3の書き出し**】有効なデータと無効なデータをそれぞれ別の場所に書き出し
+  ```python
+  devices_to_load_with_validity_flag.persist() # 永続化
+
+  # 有効なデータの書き出し
+  devices_to_load_with_validity_flag.filter('is_valid IS TRUE')
+    .drop('is_valid')
+    .write.mode('overwrite')
+    .format('delta').save(f'{base_dir}/output/devices-table')
+
+  # 無効なデータ（デッドレター）の書き出し
+  devices_to_load_with_validity_flag.filter('is_valid IS FALSE')
+    .drop('is_valid')
+    .write.mode('overwrite')
+    .format('delta').save(f'{base_dir}/output/devices-dead-letter-table')
+  ```
+- 例3-4は冒頭で`.persist()`を呼び出し、クエリが2回実行されないようにしている。そして、キャッシュしたデータセットに対してフィルタを適用し、正しく変換された結果と間違って変換されてた結果を2つ別の場所に書き出す。
+- 上記の例からSQLのような宣言型言語では明示的な失敗が発生しないので、SQLでのデッドレターパターンを実装することが難しい。結局は<font color=red>自分で`try-catch`に相当するロジックを書かなければならないので、長時間維持するのが難しい、非常に冗長なクエリができてしまう</font>。
 
 <div style="page-break-before:always"></div>
 
