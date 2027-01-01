@@ -74,11 +74,13 @@
 
 ## データ装飾（Data Decoration）
 
+<img src="images/5-1.png" width=95%>
+
 - データは未加工であったり、構造化されていなかったりするため、データが最終的な形になっていることはほとんどない。データを理解し、把握しやすくするためにデータ装飾を行う。
 
 ### パターン：ラッパ（Wrapper）
 
-![alt text](images/5-2-1-1.png)
+<img src="images/5-2-1-1.png" width=90%>
 
 - ソフトウェア工学ではオブジェクトにふるまいや属性を追加することを「ラップ（wrap）」と呼ぶ。この言葉はデータの世界でも用いられる。<font color=red>ラップすることでレコードの元の部分と変換された部分を分離することができる</font>。
 
@@ -90,9 +92,9 @@
 #### 解決方法 <!-- omit in toc -->
 
 - <u>元のレコードに手を加えないという条件</u>によって変換のスコープが狭くなる。元の値が失われてしまうため、単純にレコードを解析して新しい構造を生成することはできない。
-- **ラッパーパターン**では元の値を高レベルのエンベロープでラップする。具体的には、<font color=red><u>入力データそのものから新たに値を計算</u>したり、<u>処理時間やバージョンなどの実行コンテキスト</u>から得たりする</font>。
+- **ラッパーパターン**では元の値を高レベルでラップする。具体的には、<font color=red><u>入力データそのものから新たに値を計算</u>したり、<u>処理時間やバージョンなどの実行コンテキスト</u>から得たりする</font>。
 - ラッパーパターンはApache Avro、Protobuf、JSONなどの形式以外にテーブルなどの構造化形式でも使用できる。この場合には、必要に応じて元のデータとジョイン（`JOIN`）して別テーブルとして実装したり、元テーブルにカラムを追加して実装することもできる。
-- 上図の【**実装1〜3**】は非正規化アプローチを使用しており、読み込みが高速になる可能性がある。一方で、【**実装4**】は正規化アプローチである。この方法は読み出しが遅くなる場合があるが、データセットを論理的に分離する必要がある場合や元の構造を変更できない場合に適している。
+- 上図の**実装1〜3**は非正規化アプローチを使用しており、読み込みが高速になる可能性がある。一方で、**実装4**は正規化アプローチである。この方法は読み出しが遅くなる場合があるが、データセットを論理的に分離する必要がある場合や元の構造を変更できない場合に適している。
 
 #### 影響 <!-- omit in toc -->
 
@@ -103,9 +105,6 @@
 #### 例 <!-- omit in toc -->
 
 - <font color=red>ラッパーパターンはビジネス関連の属性にも技術関連の属性にも使用できる</font>。後者には実行コンテキストのメタデータ値、例えばジョブバージョンや実行時間などがある。これらの情報は実行時に問題が発生した際のデバッグ情報として使用できる。
-
-<div style="page-break-before:always"></div>
-
 - 【**例5-7：Apache Sparkにおけるカラム追加**】メタデータのラップ処理
   ```python
   # 技術的コンテキストの生成
@@ -146,8 +145,6 @@
   ```
 - 例5-9では、計算した値を個別のテーブルカラムとして扱っている。このように、ラッパーパターンの実装方法によっては、<font color=red>計算して得られたカラムと入力カラムが全て同じレベルになっているため、エンドユーザが生の値と計算された値とを明確に区別できる工夫が必要になる</font>。
 
-<div style="page-break-before:always"></div>
-
 ### パターン：メタデータ装飾（Metadata Decorator）
 
 ![alt text](images/5-2-2-1.png)
@@ -161,11 +158,9 @@
 - 頻繁にバージョンアップされるストリーミングジョブがある。ほぼ1週間に1度は新バージョンがリリースされる。デプロイはスムーズであるが、生成データに各バージョンが与える影響についての可視性が不足している。
 - <font color=red><b>保守作業を簡素化</b>するために生成された各レコードにジョブバージョンなどの技術的なコンテキストを追加したい。しかしエンドユーザにはこの情報（ジョブバージョン）を含めたくない</font>。
 
-<div style="page-break-before:always"></div>
-
 #### 解決方法 <!-- omit in toc -->
 
-<img src="images/5-2-2-2.png" width=90%>
+<img src="images/5-2-2-2.png">
 
 - <font color=red><b>メタデータ装飾パターン</b>はデータストアのメタデータレイヤを活用するため、実装方法はデータストアのメタデータ機能に依存する</font>。データストアが直接メタデータを扱う機能を持つなら、書き出したレコードとそれぞれのメタデータ属性とを関連づけることができる。
 - 例えば、Apache Kafkaでは、各レコードに対してキーと値という属性の他にオプションのKey-Valueペアのヘッダのリストを付加することが出来る。AWS S3のようなオブジェクトストアの場合、ファイルに関連づけられたタグとしてメタデータ属性を定義することができる。
@@ -179,11 +174,51 @@
 - 【**実装**】<font color=red>ネイティブにメタデータ機能をサポートしていない場合、このパターンは実装できない</font>。例えば、Amazon Kinesis Data Streamsはヘッダをサポートしていない。また、前述のテーブル型の場合は**①メタデータ用のカラム追加**もしくは**②メタデータ用テーブル作成**が必要であり、この作業自体がそもそも手間である。
 - 【**データ**】<font color=red>メタデータレイヤに書き出せる情報の種類に技術的な制限はないが、ビジネス関連の属性をかくべきではない</font>。メタデータはデータに関するデータであり、コンシューマにとって隠れたデータである。
 
-<div style="page-break-before:always"></div>
-
 #### 例 <!-- omit in toc -->
 
-- 
+- まず簡単な例を示す。
+- 【**例5-10：Apache Kafkaレコードにメタデータを追加する**】Apache Spark Structured Streamingジョブから書き出されたデータをメタデータ装飾する
+  ```python
+  visits_with_metadata = visits_to_save.withColumn('headers', F.array(
+    F.struct(F.lit('job_version').alias('key'),               # キー（job_version）
+    F.lit(job_version).alias('value')),                       # 値（job_version）
+    F.struct(F.lit('batch_version').alias('key'),             # キー（batch_version）
+    F.lit(str(batch_version).encode('UTF-8')).alias('value')) # 値（batch_version）
+  ))
+  visits_with_metadata.write.format('kafka')
+    .option('kafka.bootstrap.servers', 'localhost:9094')
+    .option('includeHeaders', True) # 1行目にカラム名（ヘッダー）を出力する設定
+    .option('topic', 'visits-decorated')
+    .save()
+  ```
+- 例5-10には2つの重要なことがある。1つ目は、メタデータはキーと値のペアの配列であること。2つ目は、`includeHeaders`オプションで生成されたレコードにヘッドカラムをそのまま含めるようにApache Sparkに命令している。
+- 【**例5-11：メタデータテーブルの初期化**】
+  ```sql
+  CREATE TABLE dedp.visits_context (
+    execution_date_time TIMESTAMPTZ NOT NULL,
+    loading_time        TIMESTAMPTZ NOT NULL,
+    code_version        VARCHAR(15) NOT NULL,
+    loading_attempt     SMALLINT    NOT NULL,
+    PRIMARY KEY (execution_date_time)
+  )
+  ```
+- 例5-11の`visits_context`にはメタデータが追加される。その上で、訪問データと組み合わせるために、訪問の週次テーブルには`visits_context`の主キー（`execution_date_time`）を追加しておく必要がある。
+- 【**例5-12：メタデータテーブルを用いて新しい訪問イベントを挿入**】訪問イベント挿入の際、`visits_context`の主キーも追加している。
+  ```sql
+  {% set weekly_table = get_weekly_table_name(execution_date) %}
+  INSERT INTO dedp.visits_context (
+    execution_date_time, loading_time,
+    code_version, loading_attempt
+  ) VALUES (
+    '{{ execution_date }}', '{{ dag_run.start_date }}',
+    '{{ params.code_version }}', '{{ task_instance.try_number }}'
+  )
+
+  INSERT INTO {{ weekly_table }} (
+    SELECT tmp_devices.*, '{{ execution_date }}' AS visits_context_execution_date_time 
+    FROM tmp_devices
+  )
+  ```
 
 <div style="page-break-before:always"></div>
 
